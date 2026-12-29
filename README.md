@@ -10,7 +10,7 @@ lacks for this target on Ampere.
 
 | | |
 |---|---|
-| Engine | `Morrowmake/vllm-cmp170hx` @ `ampere-glm53` (vLLM 0.30.1rc1), pinned commit |
+| Engine | `Morrowmake/vllm-cmp170hx` at the commit pinned in `versions.env` (vLLM 0.30.1rc1) |
 | Torch | 2.13.0 + CUDA 13.0 |
 | Parallelism | PP=8 (default), 9 or 10, TP=1; see [Pipeline depth](#pipeline-depth) |
 | KV cache | packed `fp8_ds_mla` (656 B/token/layer) + fp8 indexer keys, block 128 |
