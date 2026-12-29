@@ -29,19 +29,20 @@ if [ -z "$UV" ] && [ -x "$HOME/.local/bin/uv" ]; then UV=$HOME/.local/bin/uv; fi
 [ -n "$UV" ] || { echo "install: uv not found (expected uv or $HOME/.local/bin/uv)" >&2; exit 1; }
 
 mkdir -p "$ROOT"
-if [ ! -d "$SRC/.git" ]; then
-  git clone --filter=blob:none --branch "$VLLM_BRANCH" "$VLLM_REPO" "$SRC"
+if [ ! -e "$SRC/.git" ]; then
+  git init "$SRC"
+  git -C "$SRC" remote add origin "$VLLM_REPO"
 fi
 if ! git -C "$SRC" rev-parse --verify -q "$VLLM_COMMIT^{commit}" >/dev/null; then
-  git -C "$SRC" fetch origin "$VLLM_BRANCH"
+  git -C "$SRC" fetch --filter=blob:none origin "$VLLM_COMMIT"
 fi
-HEAD=$(git -C "$SRC" rev-parse HEAD)
+HEAD=$(git -C "$SRC" rev-parse --verify -q HEAD || true)
 if [ "$HEAD" != "$VLLM_COMMIT" ]; then
   if [ -n "$(git -C "$SRC" status --porcelain)" ]; then
-    echo "install: source is at $HEAD with local changes; refusing to overwrite it" >&2
+    echo "install: $SRC has local changes; refusing to overwrite them" >&2
     exit 1
   fi
-  git -C "$SRC" checkout -B glm53-dflash2-local "$VLLM_COMMIT"
+  git -C "$SRC" checkout --no-overwrite-ignore -B glm53-dflash2-local "$VLLM_COMMIT"
 fi
 git -C "$SRC" submodule update --init --recursive --depth 1
 python3 "$HERE/apply_engine_patch.py" --source "$SRC" --helper "$PROJECT/glm52_mla_fp8.py"
